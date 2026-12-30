@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dayforge v0.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:#eee8d8;font-family:Georgia,serif}
+header{text-align:center;padding:30px;background:linear-gradient(135deg,#292039,#11111a);border-bottom:1px solid #806039}
+header h1{font-size:40px;color:#e6b85c;letter-spacing:4px;margin:0}
+header p{color:#aaa0ad;letter-spacing:2px}
+main{max-width:950px;margin:25px auto;padding:15px}
+.panel{background:#1c1b26;border:1px solid #51402d;border-radius:12px;padding:20px;margin-bottom:20px}
+h2{color:#e6b85c}
+.profile{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.level{font-size:30px;color:#e6b85c}
+.xpbar{height:12px;background:#393442;border-radius:20px;overflow:hidden;margin:12px 0}
+.xpfill{height:100%;background:linear-gradient(90deg,#a66c27,#f4ce75);transition:width .3s}
+.quest{background:#252330;border:1px solid #403849;border-radius:9px;padding:15px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quest.completed{opacity:.5;border-color:#63865e}
+.quest.selected{border-color:#e6b85c;background:#302a35}
+.quest h3{margin:0 0 7px}
+.quest p{color:#aaa3b3;margin:5px 0;font-size:14px}
+.reward{color:#e6b85c;margin-top:8px}
+button{background:#8b622f;color:white;border:none;padding:10px 15px;border-radius:6px;cursor:pointer;font-family:inherit}
+button:hover{background:#ad8044}
+button:disabled{background:#465c43;cursor:default}
+.secondary{background:#51405d}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tabs button.active{background:#b18543}
+input{background:#292632;border:1px solid #68502d;color:white;padding:10px;border-radius:6px;font-family:inherit;font-size:15px;max-width:100%}
+.region{padding:16px;background:#252330;border:1px solid #51402d;border-radius:9px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.region.locked{opacity:.45}
+.region h3{margin:0 0 6px;color:#e6b85c}
+.region p{margin:0;color:#aaa3b3;font-size:13px}
+.achievement{background:#252330;border:1px solid #51402d;padding:13px;border-radius:8px;margin:10px 0}
+.locked{opacity:.4}
+.small{font-size:13px;color:#aaa3b3}
+footer{text-align:center;color:#77717e;padding:25px}
+@media(max-width:550px){.quest,.region{align-items:flex-start;flex-wrap:wrap}header h1{font-size:30px}}
+select, textarea {
+  background: #292632;
+  border: 1px solid #68502d;
+  color: #eee8d8;
+  padding: 10px;
+  border-radius: 6px;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  max-width: 100%;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.guild-player {
+  background: #252330;
+  border: 1px solid #51402d;
+  border-radius: 9px;
+  padding: 15px;
+  margin: 12px 0;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚔ DAYFORGE ⚔</h1>
+<p>YOUR LIFE. YOUR ADVENTURE.</p>
+</header>
+
+<main>
+
+<section class="panel">
+<div class="profile">
+<div>
+<h2 id="welcome">Welcome, Adventurer</h2>
+<div class="level" id="level">Level 1</div>
+<p id="totalXP">0 Total XP</p>
+</div>
+<div style="font-size:48px">🛡️</div>
+</div>
+
+<div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+<p id="xpText"></p>
+
+<hr style="border-color:#403849;margin:20px 0">
+
+<h3>✒️ Adventurer Identity</h3>
+<p class="small">Choose the name that represents your journey.</p>
+<input id="usernameInput" maxlength="20" placeholder="Enter your username">
+<button id="saveName">Save username</button>
+<p id="nameMessage" class="small"></p>
+<hr style="border-color:#403849;margin:20px 0">
+
+<h3>⚔️ Choose Your Class</h3>
+<p class="small">Choose your adventurer's path.</p>
+
+<select id="classInput">
+  <option value="Warrior">⚔️ Warrior</option>
+  <option value="Scholar">📖 Scholar</option>
+  <option value="Explorer">🌲 Explorer</option>
+  <option value="Creator">🎨 Creator</option>
+</select>
+
+<button id="saveClass">Choose Class</button>
+<p id="classMessage" class="small"></p>
+
+</section>
+
+<section class="panel">
+<div class="tabs">
+<button class="active" data-tab="daily">☀ Daily</button>
+<button data-tab="weekly">📅 Weekly</button>
+<button data-tab="monthly">🏆 Monthly</button>
+<button data-tab="map">🗺 World Map</button>
+<button data-tab="achievements">🎖 Achievements</button><button data-tab="guild">🏰 Guild</button>
+</div>
+
+<div id="daily">
+<h2>📜 Daily Quest Board</h2>
+<p id="date"></p>
+<p id="progress"></p>
+<div id="dailyQuests"></div>
+<p id="bonus"></p>
+<button id="reroll" class="secondary">🎲 Choose a quest to reroll</button>
+<p id="rerollInfo" class="small"></p>
+</div>
+
+<div id="weekly" hidden>
+<h2>📅 Weekly Challenges</h2>
+<p>Greater challenges. Greater rewards.</p>
+<div id="weeklyQuests"></div>
+</div>
+
+<div id="monthly" hidden>
+<h2>🏆 Monthly Challenges</h2>
+<p>Your long-term adventures.</p>
+<div id="monthlyQuests"></div>
+</div>
+
+<div id="map" hidden>
+<h2>🗺 The Known World</h2>
+<p>Explore the lands of Dayforge. New regions unlock as your level increases.</p>
+<div id="worldMap"></div>
+</div>
+
+<div id="achievements" hidden>
+<h2>🎖 Hall of Achievements</h2>
+<div id="achievementList"></div>
+</div>
+
+<div id="guild" hidden>
+<h2>🏰 Family Guild</h2>
+<p class="small">Compare your adventurers' progress!</p>
+
+<div class="panel">
+<h3>📤 Share Your Profile</h3>
+<p class="small">Generate a code to share your progress with family.</p>
+<button id="generateCode">Generate Sharing Code</button>
+<textarea id="shareCode" rows="3" readonly placeholder="Your sharing code will appear here"></textarea>
+</div>
+
+<div class="panel">
+<h3>📥 Import Family Member</h3>
+<p class="small">Paste their sharing code below.</p>
+<textarea id="importCode" rows="3" placeholder="Paste sharing code here"></textarea>
+<button id="importProfile">Import Profile</button>
+</div>
+
+<p id="guildMessage" class="small"></p>
+
+<h3>🏆 Guild Rankings</h3>
+<div id="guildList"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>📖 Adventure Records</h2>
+<p id="completedText"></p>
+<p id="earnedText"></p>
+</section>
+
+</main>
+
+<footer>DAYFORGE v0.4 · THE WORLD AWAITS</footer>
+
+<script>
+const dailyPool=[
+["Into the Wild","Spend 15 minutes outdoors.","Adventure",50],
+["Knowledge Seeker","Read for 15 minutes.","Knowledge",50],
+["Creative Spark","Draw, write or create something.","Creativity",50],
+["Helping Hand","Help someone with a task.","Responsibility",50],
+["Quiet Moment","Take a 15-minute screen-free break.","Wellbeing",50],
+["Nature's Calling","Take a walk outside.","Adventure",50],
+["The Scholar","Practice a skill for 20 minutes.","Knowledge",75],
+["Restore Order","Tidy one area of your room.","Responsibility",25],
+["Master Creator","Work on a creative project for 30 minutes.","Creativity",75],
+["Fresh Start","Relax with an offline activity.","Wellbeing",50],
+["New Horizons","Try a new creative activity.","Creativity",75],
+["Personal Challenge","Try something outside your usual routine.","Adventure",75],
+["The Explorer","Discover something interesting about your surroundings.","Adventure",50],
+["Mindful Break","Enjoy 20 minutes of an offline hobby.","Wellbeing",75]
+];
+
+const weeklyPool=[
+["Explorer's Path","Spend time outdoors on three different days.","Adventure",150],
+["Knowledge Keeper","Read or learn on three separate days.","Knowledge",150],
+["Creative Week","Complete two creative sessions.","Creativity",150],
+["Guild Helper","Complete five helpful household tasks.","Responsibility",150],
+["Offline Hour","Enjoy one full hour away from screens.","Wellbeing",150]
+];
+
+const monthlyPool=[
+["Master of Exploration","Explore somewhere new.","Adventure",400],
+["Scholar's Journey","Learn a new skill over the month.","Knowledge",400],
+["Grand Creation","Finish a creative project.","Creativity",400],
+["Helping Legend","Complete ten helpful tasks.","Responsibility",400],
+["Balance Keeper","Enjoy four screen-free activity sessions.","Wellbeing",400]
+];
+
+const regions=[
+{name:"Whispering Woods",emoji:"🌲",level:1,desc:"Ancient forests and the beginning of your adventure."},
+{name:"Frostfall Peaks",emoji:"🏔️",level:3,desc:"A frozen mountain range hiding forgotten secrets."},
+{name:"Kingdom of Eldoria",emoji:"🏰",level:5,desc:"A mighty kingdom filled with ancient history."},
+{name:"Ashen Wastelands",emoji:"🌋",level:8,desc:"A dangerous-looking volcanic land of mystery."},
+{name:"The Forgotten Realm",emoji:"🌌",level:12,desc:"A mysterious realm beyond the known world."}
+];
+
+const today=new Date().toLocaleDateString("en-CA");
+const weekKey=(()=>{
+ const d=new Date();
+ d.setDate(d.getDate()-((d.getDay()+6)%7));
+ return d.toLocaleDateString("en-CA");
+})();
+const monthKey=today.slice(0,7);
+
+function pick(pool,count){
+ const copy=[...pool];
+ const result=[];
+ while(result.length<count&&copy.length){
+  const i=Math.floor(Math.random()*copy.length);
+  result.push(copy.splice(i,1)[0]);
+ }
+ return result.map((q,i)=>({
+  id:i,name:q[0],description:q[1],
+  category:q[2],xp:q[3],completed:false
+ }));
+}
+
+function load(){
+ let old={};
+ try{old=JSON.parse(localStorage.getItem("dayforge"))||{};}catch(e){}
+
+  return {
+  xp:old.xp||0,
+  username:old.username||"Adventurer",
+  characterClass:["Warrior","Scholar","Explorer","Creator"].includes(old.characterClass)?old.characterClass:"Explorer",
+  sharedProfiles:Array.isArray(old.sharedProfiles)?old.sharedProfiles:[],
+  totalCompleted:old.totalCompleted||0,
+  daily:old.daily?.date===today?old.daily:{
+   date:today,quests:pick(dailyPool,4),
+   rerolled:false,bonus:false
+  },
+  weekly:old.weekly?.key===weekKey?old.weekly:{
+   key:weekKey,quests:pick(weeklyPool,2)
+  },
+  monthly:old.monthly?.key===monthKey?old.monthly:{
+   key:monthKey,quests:pick(monthlyPool,2)
+  }
+ };
+}
+let state=load();
+let choosingReroll=false;
+
+function save(){
+ localStorage.setItem("dayforge",JSON.stringify(state));
+}
+
+function complete(type,id){
+ const quest=state[type].quests.find(q=>q.id===id);
+ if(!quest||quest.completed)return;
+
+ quest.completed=true;
+ state.xp+=quest.xp;
+ state.totalCompleted++;
+
+ if(type==="daily"&&state.daily.quests.every(q=>q.completed)&&!state.daily.bonus){
+  state.daily.bonus=true;
+  state.xp+=100;
+ }
+
+ save();
+ render();
+}
+
+function drawQuests(type,containerId){
+ const container=document.getElementById(containerId);
+ container.innerHTML="";
+
+ state[type].quests.forEach(q=>{
+  const card=document.createElement("div");
+  card.className="quest"+(q.completed?" completed":"");
+
+  if(type==="daily"&&choosingReroll&&!q.completed){
+   card.classList.add("selected");
+  }
+
+  const info=document.createElement("div");
+  const name=document.createElement("h3");
+  name.textContent=q.name;
+  const desc=document.createElement("p");
+  desc.textContent=q.description;
+  const cat=document.createElement("p");
+  cat.textContent=q.category+" · "+q.xp+" XP";
+  info.append(name,desc,cat);
+
+  const btn=document.createElement("button");
+
+  if(type==="daily"&&choosingReroll){
+   btn.textContent=q.completed?"Already completed":"Replace this quest";
+   btn.disabled=q.completed;
+   btn.addEventListener("click",()=>rerollQuest(q.id));
+  }else{
+   btn.textContent=q.completed?"Completed ✓":"Complete";
+   btn.disabled=q.completed;
+   btn.addEventListener("click",()=>complete(type,q.id));
+  }
+
+  card.append(info,btn);
+  container.append(card);
+ });
+}
+
+function rerollQuest(id){
+ if(state.daily.rerolled)return;
+
+ const target=state.daily.quests.find(q=>q.id===id);
+ if(!target||target.completed)return;
+
+ const used=new Set(state.daily.quests.map(q=>q.name));
+ const options=dailyPool.filter(q=>!used.has(q[0]));
+
+ if(!options.length){
+  alert("No replacement quests available!");
+  return;
+ }
+
+ const replacement=options[Math.floor(Math.random()*options.length)];
+
+ target.name=replacement[0];
+ target.description=replacement[1];
+ target.category=replacement[2];
+ target.xp=replacement[3];
+
+ state.daily.rerolled=true;
+ choosingReroll=false;
+ save();
+ render();
+}
+
+function renderMap(){
+ const container=document.getElementById("worldMap");
+ container.innerHTML="";
+
+ const level=Math.floor(state.xp/500)+1;
+
+ regions.forEach(region=>{
+  const unlocked=level>=region.level;
+  const card=document.createElement("div");
+  card.className="region"+(unlocked?"":" locked");
+
+  const info=document.createElement("div");
+  const title=document.createElement("h3");
+  title.textContent=region.emoji+" "+region.name;
+  const desc=document.createElement("p");
+  desc.textContent=region.desc;
+  info.append(title,desc);
+
+  const status=document.createElement("div");
+  status.style.textAlign="right";
+  status.style.minWidth="95px";
+
+  const statusText=document.createElement("p");
+  statusText.textContent=unlocked?"UNLOCKED":"🔒 LOCKED";
+  statusText.style.color=unlocked?"#d9b66c":"#aaa3b3";
+
+  const requirement=document.createElement("p");
+  requirement.textContent="Level "+region.level;
+
+  status.append(statusText,requirement);
+  card.append(info,status);
+  container.append(card);
+ });
+}
+
+const achievements=[
+ {name:"First Steps",desc:"Complete your first quest.",check:s=>s.totalCompleted>=1},
+ {name:"Getting Started",desc:"Complete 10 quests.",check:s=>s.totalCompleted>=10},
+ {name:"Dedicated Adventurer",desc:"Complete 25 quests.",check:s=>s.totalCompleted>=25},
+ {name:"Quest Veteran",desc:"Complete 50 quests.",check:s=>s.totalCompleted>=50},
+ {name:"Rising Hero",desc:"Reach level 5.",check:s=>Math.floor(s.xp/500)+1>=5},
+ {name:"Legend in the Making",desc:"Reach level 10.",check:s=>Math.floor(s.xp/500)+1>=10}
+];
+
+function renderAchievements(){
+ const container=document.getElementById("achievementList");
+ container.innerHTML="";
+
+ achievements.forEach(a=>{
+  const unlocked=a.check(state);
+  const card=document.createElement("div");
+  card.className="achievement"+(unlocked?"":" locked");
+  card.textContent=(unlocked?"🏅 ":"🔒 ")+a.name+" — "+a.desc;
+  container.append(card);
+ });
+}
+
+
+function renderGuild() {
+  const container = document.getElementById("guildList");
+  container.innerHTML = "";
+
+  const profiles = [
+    {
+      username: state.username,
+      characterClass: state.characterClass,
+      xp: state.xp,
+      totalCompleted: state.totalCompleted,
+      achievements: achievements.filter(a => a.check(state)).length,
+      own: true
+    },
+    ...state.sharedProfiles
+  ];
+
+  profiles.sort((a,b) => b.xp-a.xp);
+
+  profiles.forEach((p,index) => {
+    const level = Math.floor(p.xp/500)+1;
+    const card = document.createElement("div");
+    card.className = "guild-player";
+
+    const heading = document.createElement("h3");
+    heading.textContent = (index+1) + ". " + p.username +
+      (p.own ? " (You)" : "");
+
+    const details = document.createElement("p");
+    details.textContent =
+      p.characterClass + " · Level " + level;
+
+    const stats = document.createElement("p");
+    stats.textContent =
+      p.xp + " XP · " +
+      p.totalCompleted + " quests · " +
+      p.achievements + " achievements";
+
+    card.append(heading,details,stats);
+    container.append(card);
+  });
+}
+
+document.getElementById("saveClass").addEventListener("click",()=>{
+  state.characterClass =
+    document.getElementById("classInput").value;
+
+  save();
+  render();
+
+  document.getElementById("classMessage").textContent =
+    "Your class has been updated!";
+});
+
+document.getElementById("generateCode").addEventListener("click",()=>{
+  const profile = {
+    version: 1,
+    username: state.username,
+    characterClass: state.characterClass,
+    xp: state.xp,
+    totalCompleted: state.totalCompleted,
+    achievements: achievements.filter(a => a.check(state)).length
+  };
+
+  const code = btoa(
+    unescape(encodeURIComponent(JSON.stringify(profile)))
+  );
+
+  document.getElementById("shareCode").value = code;
+
+  document.getElementById("guildMessage").textContent =
+    "Profile code generated! Copy it and share it with your family.";
+});
+
+document.getElementById("importProfile").addEventListener("click",()=>{
+  const code = document.getElementById("importCode").value.trim();
+
+  try {
+    const profile = JSON.parse(
+      decodeURIComponent(escape(atob(code)))
+    );
+
+    if(
+      profile.version !== 1 ||
+      typeof profile.username !== "string" ||
+      !["Warrior","Scholar","Explorer","Creator"].includes(profile.characterClass) ||
+      !Number.isSafeInteger(profile.xp) ||
+      profile.xp < 0 ||
+      !Number.isSafeInteger(profile.totalCompleted) ||
+      profile.totalCompleted < 0 ||
+      !Number.isSafeInteger(profile.achievements) ||
+      profile.achievements < 0
+    ) {
+      throw new Error("Invalid profile");
+    }
+
+    if(profile.username === state.username) {
+      throw new Error("This is your own profile");
+    }
+
+    const cleanProfile = {
+      username: profile.username.slice(0,20),
+      characterClass: profile.characterClass,
+      xp: profile.xp,
+      totalCompleted: profile.totalCompleted,
+      achievements: profile.achievements
+    };
+
+    state.sharedProfiles = state.sharedProfiles.filter(
+      p => p.username !== cleanProfile.username
+    );
+
+    state.sharedProfiles.push(cleanProfile);
+
+    save();
+    renderGuild();
+
+    document.getElementById("guildMessage").textContent =
+      "Successfully imported " + cleanProfile.username + "!";
+
+  } catch(e) {
+    document.getElementById("guildMessage").textContent =
+      "Invalid sharing code. Please check it and try again.";
+  }
+});
+
+function render(){
+ const level=Math.floor(state.xp/500)+1;
+ const current=state.xp%500;
+ const completed=state.daily.quests.filter(q=>q.completed).length;
+
+ document.getElementById("welcome").textContent="Welcome, "+state.username;
+ document.getElementById("usernameInput").value=state.username;
+document.getElementById("classInput").value=state.characterClass;
+ document.getElementById("level").textContent="Level "+level;
+ document.getElementById("totalXP").textContent=state.xp+" Total XP";
+ document.getElementById("xpfill").style.width=(current/500*100)+"%";
+ document.getElementById("xpText").textContent=current+" / 500 XP to next level";
+
+ document.getElementById("date").textContent="Quest date: "+new Date().toLocaleDateString();
+ document.getElementById("progress").textContent=completed+" / 4 quests completed";
+ document.getElementById("bonus").textContent=state.daily.bonus?
+ "✨ Daily completion bonus: +100 XP earned!":
+ "Complete all four quests for a 100 XP bonus.";
+
+ document.getElementById("reroll").disabled=state.daily.rerolled;
+ document.getElementById("rerollInfo").textContent=
+ state.daily.rerolled?"Your daily reroll has been used.":
+ choosingReroll?"Select the quest you want to replace.":"One reroll available today.";
+
+ document.getElementById("reroll").textContent=
+ choosingReroll?"Cancel reroll":"🎲 Choose a quest to reroll";
+
+ document.getElementById("completedText").textContent=
+ "Total quests completed: "+state.totalCompleted;
+ document.getElementById("earnedText").textContent="Current level: "+level;
+
+ drawQuests("daily","dailyQuests");
+ drawQuests("weekly","weeklyQuests");
+ drawQuests("monthly","monthlyQuests");
+ renderMap();
+ renderAchievements();
+ renderGuild();
+}
+
+document.querySelectorAll("[data-tab]").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+
+  ["daily","weekly","monthly","map","achievements","guild"].forEach(id=>{
+   document.getElementById(id).hidden=id!==btn.dataset.tab;
+  });
+  choosingReroll=false;
+  render();
+ });
+});
+
+document.getElementById("reroll").addEventListener("click",()=>{
+ if(state.daily.rerolled)return;
+ choosingReroll=!choosingReroll;
+ render();
+});
+
+document.getElementById("saveName").addEventListener("click",()=>{
+ const input=document.getElementById("usernameInput");
+ const name=input.value.trim();
+
+ if(!name){
+  document.getElementById("nameMessage").textContent="Please enter a username.";
+  return;
+ }
+
+ state.username=name;
+ save();
+ render();
+ document.getElementById("nameMessage").textContent="Username updated successfully!";
+});
+
+save();
+render();
+</script>
+</body>
+</html>
